@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>多板块学习闯关 - 课堂互动平台</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'PingFang SC', Roboto, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #eef2f9 0%, #d9e4f0 100%);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        /* 板块选项卡 */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 8px;
+            border-radius: 60px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .tab-btn {
+            flex: 1;
+            background: #eef2fa;
+            border: none;
+            padding: 10px 0;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #2c5a7a;
+        }
+        .tab-btn.active {
+            background: #1e466e;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .card {
+            background: white;
+            border-radius: 32px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        h2 {
+            color: #1e466e;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .badge {
+            background: #ffd966;
+            color: #5a3e00;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 14px;
+        }
+        input, button, select {
+            padding: 12px 16px;
+            border-radius: 60px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+        button {
+            background: #1e466e;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+        }
+        button:hover {
+            background: #0f2e48;
+            transform: scale(0.97);
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .feedback {
+            background: #e6f7e6;
+            padding: 16px;
+            border-radius: 24px;
+            margin-top: 16px;
+            color: #1f5e1f;
+        }
+        .wrong-feedback {
+            background: #ffe6e6;
+            color: #b00020;
+        }
+        .score-board {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff8c42;
+        }
+        .flex-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        hr {
+            margin: 24px 0;
+        }
+        .small-note {
+            color: gray;
+            font-size: 13px;
+            text-align: center;
+        }
+        .wrong-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #faf9ff;
+            border-radius: 20px;
+            padding: 8px 12px;
+        }
+        .wrong-list ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .wrong-list li {
+            margin-bottom: 12px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 6px;
+        }
+        .btn-small {
+            background: #ffb347;
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        .quick-options {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 学生状态栏（成长树+积分） -->
+    <div class="card" style="background: linear-gradient(135deg, #f9f3e6, #fff);">
+        <div class="flex-row">
+            <div>
+                <h2>🌱 我的成长树 <span class="badge" id="studentNameSpan">🐣 小探险家</span></h2>
+                <div>🎯 总积分：<span id="scoreValue" class="score-board">0</span></div>
+                <div>🍃 树叶数量：<span id="leafCount">0</span> 片 &nbsp; 
+                    <span style="font-size:12px;">(每10分=1片，满分20片)</span>
+                </div>
+            </div>
+            <button id="resetScoreBtn" style="background:#6c757d;">🔄 重置我的积分</button>
+        </div>
+    </div>
+
+    <!-- 学习板块选项卡 -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="free">✏️ 自由出题板</button>
+        <button class="tab-btn" data-tab="word">🔤 单词拼写</button>
+        <button class="tab-btn" data-tab="math">🧮 口算速算</button>
+        <button class="tab-btn" data-tab="poem">📜 诗词填空</button>
+    </div>
+
+    <!-- ================= 板块1：自由出题（老师模式） ================= -->
+    <div id="freeTab" class="tab-content card" style="display: block;">
+        <h2>📚 老师自由出题板</h2>
+        <div>
+            <label>📝 题目：</label>
+            <input type="text" id="freeQuestionText" value="世界上最大的海洋是？" style="width: 100%; margin-top: 8px;">
+        </div>
+        <div style="margin-top: 12px;">
+            <label>✅ 正确答案：</label>
+            <input type="text" id="freeCorrectAnswer" value="太平洋">
+        </div>
+        <div style="margin-top: 16px;">
+            <button id="setFreeQuestionBtn">📢 发布这道题</button>
+        </div>
+        <div class="current-question-box" style="background:#eef3fc; border-radius: 28px; padding: 16px; margin-top: 20px;">
+            <div style="font-weight: bold;">📌 当前题目</div>
+            <div id="freeCurrentDisplay" style="font-size: 18px; margin: 8px 0;">等待发布...</div>
+            <div id="freeAnswerArea"></div>
+        </div>
+    </div>
+
+    <!-- ================= 板块2：单词拼写 ================= -->
+    <div id="wordTab" class="tab-content card" style="display: none;">
+        <h2>🔤 单词拼写挑战</h2>
+        <p>根据中文意思，写出正确的英文单词。</p>
+        <div id="wordQuestionArea" style="background:#eef3fc; border-radius: 28px; padding: 16px;">
+            <div style="font-size: 24px; text-align: center;" id="wordChinese">加载中...</div>
+            <input type="text" id="wordAnswerInput" placeholder="输入英文单词" style="width:100%; margin: 16px 0;">
+            <button id="submitWordBtn">✅ 提交答案</button>
+            <button id="nextWordBtn" style="background:#ff9f4a;">⏩ 下一题</button>
+        </div>
+        <div id="wordFeedback" class="feedback" style="display:none; margin-top:12px;"></div>
+    </div>
+
+    <!-- ================= 板块3：口算速算 ================= -->
+    <div id="mathTab" class="tab-content card" style="display: none;">
+        <h2>🧮 口算速算挑战</h2>
+        <p>快速计算，限时30秒内答对越多越好（模拟）</p>
+        <div id="mathQuestionArea" style="background:#eef3fc; border-radius: 28px; padding: 16px; text-align: center;">
+            <div style="font-size: 36px; font-weight: bold;" id="mathExpression">0 + 0</div>
+            <input type="number" id="mathAnswerInput" placeholder="输入数字答案" style="width:80%; margin: 16px 0;">
+            <button id="submitMathBtn">⚡ 提交</button>
+            <button id="nextMathBtn" style="background:#ff9f4a;">🔄 换一题</button>
+        </div>
+        <div id="mathFeedback" class="feedback" style="display:none; margin-top:12px;"></div>
+        <div class="small-note">✨ 答对+10分，答错-2分，每道题只有一次提交机会～</div>
+    </div>
+
+    <!-- ================= 板块4：诗词填空 ================= -->
+    <div id="poemTab" class="tab-content card" style="display: none;">
+        <h2>📜 诗词填空挑战</h2>
+        <p>补充诗句中的空白部分。</p>
+        <div id="poemQuestionArea" style="background:#eef3fc; border-radius: 28px; padding: 16px;">
+            <div style="font-size: 20px; font-weight: bold; text-align: center;" id="poemText">床前____光，疑是地上霜。</div>
+            <input type="text" id="poemAnswerInput" placeholder="填写空白处的字/词" style="width:100%; margin: 16px 0;">
+            <button id="submitPoemBtn">📜 提交答案</button>
+            <button id="nextPoemBtn" style="background:#ff9f4a;">🍃 下一首诗</button>
+        </div>
+        <div id="poemFeedback" class="feedback" style="display:none; margin-top:12px;"></div>
+    </div>
+
+    <!-- 错题本（全局） -->
+    <div class="card">
+        <h2>📖 我的错题本 & 互助墙</h2>
+        <div id="wrongList" class="wrong-list">暂无错题，加油！</div>
+        <button id="clearWrongBtn" class="btn-small" style="margin-top: 8px;">🧹 清空错题本</button>
+        <p class="small-note">⭐ 所有板块答错的题目都会自动记录在这里，方便复习。</p>
+    </div>
+</div>
+
+<script>
+    // ---------- 全局数据 ----------
+    let studentScore = 0;
+    let wrongQuestions = []; // 存储错题对象 {板块, 题目, 正确答案, 我的答案}
+    
+    // 叶子数量计算
+    function updateLeaf() {
+        let leaf = Math.min(20, Math.floor(studentScore / 10));
+        document.getElementById("leafCount").innerText = leaf;
+        const leafSpan = document.getElementById("leafCount");
+        leafSpan.style.color = leaf === 0 ? "#b0a790" : "#2c7a2c";
+    }
+    function updateScoreUI() {
+        document.getElementById("scoreValue").innerText = studentScore;
+        updateLeaf();
+    }
+    
+    // 记录错题
+    function addWrongQuestion(module, questionText, correctAnswer, userAnswer) {
+        wrongQuestions.unshift({
+            module: module,
+            question: questionText,
+            correct: correctAnswer,
+            yourAnswer: userAnswer,
+            time: new Date().toLocaleTimeString()
+        });
+        if(wrongQuestions.length > 15) wrongQuestions.pop();
+        renderWrongList();
+    }
+    
+    function renderWrongList() {
+        const container = document.getElementById("wrongList");
+        if(wrongQuestions.length === 0) {
+            container.innerHTML = "🎉 暂无错题，好棒！继续挑战～";
+            return;
+        }
+        let html = `<ul>`;
+        wrongQuestions.forEach(w => {
+            html += `<li>
+                <strong>[${w.module}]</strong> ${w.question}<br>
+                ❌ 你的答案：${w.yourAnswer} &nbsp; ✅ 正确：${w.correct}<br>
+                <span style="font-size:12px; color:#556b82;">🤖 AI小贴士：记住正确答案，下次别错啦！</span>
+            </li>`;
+        });
+        html += `</ul>`;
+        container.innerHTML = html;
+    }
+    
+    function clearWrongList() {
+        wrongQuestions = [];
+        renderWrongList();
+    }
+    
+    // 加分/扣分及反馈UI辅助
+    function handleResult(isCorrect, module, questionText, correctAnswer, userAnswer, feedbackElement, successMsg, failMsg) {
+        const feedbackDiv = document.getElementById(feedbackElement);
+        feedbackDiv.style.display = "block";
+        if(isCorrect) {
+            studentScore += 10;
+            updateScoreUI();
+            feedbackDiv.innerHTML = `🎉 ${successMsg || "完全正确！ +10分"} ✨<br>解析：很棒，继续前进！`;
+            feedbackDiv.className = "feedback";
+            // 特效闪绿
+            document.body.style.backgroundColor = "#e0ffe0";
+            setTimeout(() => document.body.style.backgroundColor = "", 300);
+        } else {
+            studentScore = Math.max(0, studentScore - 2);
+            updateScoreUI();
+            feedbackDiv.innerHTML = `❌ ${failMsg || "很遗憾答错了..."}<br>🤖 正确答案是：「${correctAnswer}」。你回答：「${userAnswer}」。记住它！`;
+            feedbackDiv.className = "feedback wrong-feedback";
+            addWrongQuestion(module, questionText, correctAnswer, userAnswer);
+            // 震动效果
+            feedbackDiv.style.transform = "translateX(4px)";
+            setTimeout(() => feedbackDiv.style.transform = "", 200);
+        }
+        // 3秒后淡隐保留
+        setTimeout(() => {
+            if(feedbackDiv) feedbackDiv.style.opacity = "0.9";
+        }, 3000);
+    }
+    
+    // ============= 板块1：自由出题 =============
+    let freeCurrentQuestion = { text: "世界上最大的海洋是？", correct: "太平洋" };
+    function refreshFreeDisplay() {
+        document.getElementById("freeCurrentDisplay").innerHTML = freeCurrentQuestion.text;
+        const container = document.getElementById("freeAnswerArea");
+        container.innerHTML = `
+            <input type="text" id="freeAnswerInput" placeholder="输入答案" style="width:100%; margin-top:12px; padding:10px; border-radius:40px;">
+            <button id="submitFreeAnswerBtn" style="margin-top:10px;">提交答案</button>
+        `;
+        const submitBtn = document.getElementById("submitFreeAnswerBtn");
+        if(submitBtn) {
+            submitBtn.onclick = () => {
+                const ans = document.getElementById("freeAnswerInput").value.trim();
+                if(!ans) { alert("输入答案再提交"); return; }
+                const isCorrect = (ans.toLowerCase() === freeCurrentQuestion.correct.toLowerCase());
+                handleResult(isCorrect, "自由出题", freeCurrentQuestion.text, freeCurrentQuestion.correct, ans, "freeFeedback", "答对啦！", "错误，再接再厉");
+            };
+        }
+    }
+    document.getElementById("setFreeQuestionBtn").onclick = () => {
+        const newText = document.getElementById("freeQuestionText").value;
+        const newCorrect = document.getElementById("freeCorrectAnswer").value;
+        if(!newText || !newCorrect) { alert("题目和正确答案都不能为空"); return; }
+        freeCurrentQuestion = { text: newText, correct: newCorrect };
+        refreshFreeDisplay();
+        alert("新题目已发布！");
+    };
+    // 初始化自由板块
+    refreshFreeDisplay();
+    
+    // ============= 板块2：单词拼写题库 =============
+    const wordBank = [
+        { chinese: "苹果", english: "apple" }, { chinese: "狗", english: "dog" }, 
+        { chinese: "猫", english: "cat" }, { chinese: "快乐", english: "happy" },
+        { chinese: "大的", english: "big" }, { chinese: "学校", english: "school" },
+        { chinese: "老师", english: "teacher" }, { chinese: "汽车", english: "car" }
+    ];
+    let currentWordIndex = 0;
+    function loadWord() {
+        const w = wordBank[currentWordIndex];
+        document.getElementById("wordChinese").innerHTML = `📖 中文：${w.chinese}`;
+        document.getElementById("wordAnswerInput").value = "";
+        document.getElementById("wordFeedback").style.display = "none";
+    }
+    document.getElementById("submitWordBtn").onclick = () => {
+        const w = wordBank[currentWordIndex];
+        const userAns = document.getElementById("wordAnswerInput").value.trim().toLowerCase();
+        if(!userAns) { alert("请输入单词"); return; }
+        const isCorrect = (userAns === w.english);
+        handleResult(isCorrect, "单词拼写", `“${w.chinese}”的英文`, w.english, userAns, "wordFeedback", "单词拼写正确！", `正确拼写是 ${w.english}`);
+        if(isCorrect) {
+            // 答对可以随机换一题？
+            currentWordIndex = (currentWordIndex + 1) % wordBank.length;
+            loadWord();
+        } else {
+            // 答错保留原题，但允许学生点下一题
+        }
+    };
+    document.getElementById("nextWordBtn").onclick = () => {
+        currentWordIndex = (currentWordIndex + 1) % wordBank.length;
+        loadWord();
+    };
+    loadWord();
+    
+    // ============= 板块3：口算速算 =============
+    let currentMath = { text: "", answer: 0 };
+    function generateMath() {
+        const isAdd = Math.random() > 0.5;
+        if(isAdd) {
+            let a = Math.floor(Math.random() * 50);
+            let b = Math.floor(Math.random() * 50);
+            currentMath = { text: `${a} + ${b}`, answer: a+b };
+        } else {
+            let a = Math.floor(Math.random() * 50) + 10;
+            let b = Math.floor(Math.random() * a);
+            currentMath = { text: `${a} - ${b}`, answer: a-b };
+        }
+        document.getElementById("mathExpression").innerHTML = currentMath.text;
+        document.getElementById("mathAnswerInput").value = "";
+        document.getElementById("mathFeedback").style.display = "none";
+    }
+    document.getElementById("submitMathBtn").onclick = () => {
+        let userNum = parseInt(document.getElementById("mathAnswerInput").value.trim());
+        if(isNaN(userNum)) { alert("输入数字答案"); return; }
+        const isCorrect = (userNum === currentMath.answer);
+        handleResult(isCorrect, "口算速算", currentMath.text, currentMath.answer, userNum, "mathFeedback", "计算正确！", `正确答案是 ${currentMath.answer}`);
+        if(isCorrect) generateMath(); // 答对自动换新题
+    };
+    document.getElementById("nextMathBtn").onclick = () => { generateMath(); };
+    generateMath();
+    
+    // ============= 板块4：诗词填空 =============
+    const poemBank = [
+        { text: "床前____光，疑是地上霜。", answer: "明" },
+        { text: "白日依山____，黄河入海流。", answer: "尽" },
+        { text: "春眠不觉____，处处闻啼鸟。", answer: "晓" },
+        { text: "锄____日当午，汗滴禾下土。", answer: "禾" },
+        { text: "野火烧不____，春风吹又生。", answer: "尽" }
+    ];
+    let currentPoemIndex = 0;
+    function loadPoem() {
+        const poem = poemBank[currentPoemIndex];
+        document.getElementById("poemText").innerHTML = poem.text;
+        document.getElementById("poemAnswerInput").value = "";
+        document.getElementById("poemFeedback").style.display = "none";
+    }
+    document.getElementById("submitPoemBtn").onclick = () => {
+        const poem = poemBank[currentPoemIndex];
+        const userAns = document.getElementById("poemAnswerInput").value.trim();
+        if(!userAns) { alert("填写答案"); return; }
+        const isCorrect = (userAns === poem.answer);
+        handleResult(isCorrect, "诗词填空", poem.text, poem.answer, userAns, "poemFeedback", "诗句填空正确！", `正确答案是“${poem.answer}”`);
+        if(isCorrect) {
+            currentPoemIndex = (currentPoemIndex + 1) % poemBank.length;
+            loadPoem();
+        }
+    };
+    document.getElementById("nextPoemBtn").onclick = () => {
+        currentPoemIndex = (currentPoemIndex + 1) % poemBank.length;
+        loadPoem();
+    };
+    loadPoem();
+    
+    // ============= 选项卡切换 =============
+    const tabs = document.querySelectorAll('.tab-btn');
+    const contents = {
+        free: document.getElementById('freeTab'),
+        word: document.getElementById('wordTab'),
+        math: document.getElementById('mathTab'),
+        poem: document.getElementById('poemTab')
+    };
+    tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tabId = btn.getAttribute('data-tab');
+            Object.keys(contents).forEach(key => {
+                contents[key].style.display = 'none';
+            });
+            contents[tabId].style.display = 'block';
+            tabs.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        });
+    });
+    
+    // 重置积分和错题本
+    document.getElementById("resetScoreBtn").onclick = () => {
+        studentScore = 0;
+        updateScoreUI();
+        alert("积分已重置归零。");
+    };
+    document.getElementById("clearWrongBtn").onclick = () => {
+        clearWrongList();
+    };
+    
+    // 随机昵称
+    const names = ["🐼 熊猫学霸", "🦊 聪明小狐", "🐧 企鹅勇士", "🐰 雪兔精灵", "🐨 考拉大师"];
+    document.getElementById("studentNameSpan").innerHTML = names[Math.floor(Math.random() * names.length)];
+    
+    // 初始化积分显示
+    updateScoreUI();
+    renderWrongList();
+</script>
+</body>
+</html>
